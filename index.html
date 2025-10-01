@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Yuvii Turf Booking System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-size: cover;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      margin: 30px auto;
+      border-radius: 10px;
+      max-width: 700px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+    }
+    h1, h2, h3 {
+      text-align: center;
+      color: #333;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      width: 100%;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    #output, #cancelOutput {
+      margin: 20px auto;
+      padding: 15px;
+      background-color: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      border-radius: 8px;
+    }
+    .hidden { display: none; }
+    footer {
+      background: #333;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+    }
+    ul {
+      margin-top: 0;
+      padding-left: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    table, th, td {
+      border: 1px solid #999;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Page -->
+  <div class="container" id="loginPage">
+    <h2>Login to Yuvii Turf Booking</h2>
+    <label>Username:</label>
+    <input type="text" id="username" required>
+    <label>Password:</label>
+    <input type="password" id="password" required>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Home/Booking Page -->
+  <div class="container hidden" id="homePage">
+    <h1>Yuvii Turf</h1>
+    <h2>PKN College Near, Thirumangalam, Madurai</h2>
+
+    <form id="bookingForm">
+      <h3>Book Your Slot</h3>
+      <label>Name:</label>
+      <input type="text" id="name" required>
+      <label>Date:</label>
+      <input type="date" id="date" required>
+      <label>Start Time:</label>
+      <input type="time" id="startTime" required>
+      <label>End Time:</label>
+      <input type="time" id="endTime" required>
+
+      <label>Select Game:</label>
+      <select id="game">
+        <option value="Cricket">?? Cricket</option>
+        <option value="Football">? Football</option>
+        <option value="Volleyball">?? Volleyball</option>
+      </select>
+
+      <label>Need Trainer? (?100 Extra)</label>
+      <select id="trainer">
+        <option value="no">No</option>
+        <option value="yes">Yes</option>
+      </select>
+
+      <label>Payment Method:</label>
+      <select id="paymentMethod">
+        <option value="gpay">GPay</option>
+        <option value="cod">Cash on Delivery</option>
+      </select>
+
+      <button type="button" onclick="bookSlot()">Confirm Booking</button>
+    </form>
+
+    <h3>?? Cancel Your Booking</h3>
+    <label>Your Name:</label>
+    <input type="text" id="cancelName">
+    <label>Booking Date:</label>
+    <input type="date" id="cancelDate">
+    <label>Start Time:</label>
+    <input type="time" id="cancelTime">
+    <button onclick="cancelBooking()">Cancel Booking</button>
+
+    <div id="output"></div>
+    <div id="cancelOutput"></div>
+
+    <button onclick="showDashboard()">?? View Admin Dashboard</button>
+
+    <h3>?? Facilities Provided</h3>
+    <ul>
+      <li>?? Cricket: Bats, Balls, Stumps</li>
+      <li>? Football: Football, Gloves, Goalkeeper Equipment</li>
+      <li>?? Volleyball: Ball, Net</li>
+      <li>?? First Aid Kit Available</li>
+      <li>?? Drinking Water Available</li>
+      <li>?? Snacks Available for Purchase</li>
+    </ul>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="container hidden" id="dashboard">
+    <h2>?? Admin Dashboard - Booking History</h2>
+    <div id="dashboardTable"></div>
+
+    <h3>? Delete Booking</h3>
+    <label>Name:</label>
+    <input type="text" id="deleteName">
+    <label>Date:</label>
+    <input type="date" id="deleteDate">
+    <label>Start Time:</label>
+    <input type="time" id="deleteTime">
+    <button onclick="deleteBooking()">Delete Booking</button>
+
+    <button onclick="backToHome()">? Back to Booking</button>
+  </div>
+
+  <!-- Contact Us -->
+  <div class="container hidden" id="contactPage">
+    <h3>?? Contact Us</h3>
+    <p><strong>Customer Care:</strong> +91 98765 43210</p>
+    <p><strong>Email:</strong> yuviturfbookings@gmail.com</p>
+    <p><strong>Location:</strong> Yuvii Turf, Thirumangalam, Madurai</p>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Yuvii Turf | <a href="#" style="color:#00f" onclick="showContact()">Contact Us</a></p>
+  </footer>
+
+  <script>
+    let bookings = [];
+
+    // ? Set min date for booking and cancellation inputs
+    window.onload = function() {
+      const today = new Date().toISOString().split("T")[0];
+      document.getElementById("date").setAttribute("min", today);
+      document.getElementById("cancelDate").setAttribute("min", today);
+      document.getElementById("deleteDate").setAttribute("min", today);
+    }
+
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      if (user === "admin" && pass === "1234") {
+        document.getElementById("loginPage").classList.add("hidden");
+        document.getElementById("homePage").classList.remove("hidden");
+      } else {
+        alert("Incorrect login. Try admin / 1234");
+      }
+    }
+
+    function showContact() {
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("contactPage").classList.remove("hidden");
+    }
+
+    function bookSlot() {
+      const name = document.getElementById("name").value;
+      const date = document.getElementById("date").value;
+      const start = document.getElementById("startTime").value;
+      const end = document.getElementById("endTime").value;
+      const game = document.getElementById("game").value;
+      const trainer = document.getElementById("trainer").value;
+      const payment = document.getElementById("paymentMethod").value;
+
+      // ? Check if date is before today
+      const today = new Date().toISOString().split("T")[0];
+      if (date < today) {
+        alert("? You cannot book for past dates.");
+        return;
+      }
+
+      const startHour = parseInt(start.split(":")[0]);
+      const endHour = parseInt(end.split(":")[0]);
+      const duration = endHour - startHour;
+
+      if (duration <= 0) {
+        alert("End time must be after start time");
+        return;
+      }
+
+      let cost = duration * 200;
+      if (trainer === "yes") cost += 100;
+
+      let paymentMsg = payment === "gpay"
+        ? "Pay using GPay UPI ID: <strong>yuvii@upi</strong>"
+        : "Pay directly at Turf Location (Cash on Delivery)";
+
+      const bookingInfo = { name, date, start, end, game, trainer, payment, cost };
+      bookings.push(bookingInfo);
+
+      document.getElementById("output").innerHTML =
+        `<strong>? Booking Confirmed!</strong><br>
+         Name: ${name}<br>
+         Date: ${date}<br>
+         Game: ${game}<br>
+         Time: ${start} to ${end}<br>
+         Trainer: ${trainer === "yes" ? "Yes (+?100)" : "No"}<br>
+         Total Amount: ?${cost}<br><br>
+         <strong>Payment Method:</strong> ${payment === "gpay" ? "GPay" : "Cash on Delivery"}<br>
+         ${paymentMsg}`;
+    }
+
+    function cancelBooking() {
+      const name = document.getElementById("cancelName").value.trim();
+      const date = document.getElementById("cancelDate").value;
+      const start = document.getElementById("cancelTime").value;
+
+      const index = bookings.findIndex(b =>
+        b.name.toLowerCase() === name.toLowerCase() &&
+        b.date === date &&
+        b.start === start
+      );
+
+      if (index === -1) {
+        document.getElementById("cancelOutput").innerHTML =
+          `<strong>? Booking not found!</strong><br>Please check name, date, and time.`;
+        return;
+      }
+
+      const booking = bookings[index];
+      const refund = Math.floor(booking.cost * 0.80);
+      bookings.splice(index, 1);
+
+      document.getElementById("cancelOutput").innerHTML =
+        `<strong>? Booking Cancelled!</strong><br>
+         Name: ${booking.name}<br>
+         Date: ${booking.date}<br>
+         Game: ${booking.game}<br>
+         Refund after 20% charge: ?${refund}`;
+      document.getElementById("output").innerHTML = "";
+    }
+
+    // ? Secure Admin Dashboard
+    function showDashboard() {
+      const adminPass = prompt("?? Enter Admin Password to view Dashboard:");
+      if (adminPass !== "Yuvaraj") {
+        alert("? Access Denied! Incorrect Password.");
+        return;
+      }
+
+      document.getElementById("homePage").classList.add("hidden");
+      document.getElementById("dashboard").classList.remove("hidden");
+
+      let table = `<table><tr>
+        <th>Name</th><th>Date</th><th>Start</th><th>End</th><th>Game</th><th>Trainer</th><th>Payment</th><th>Cost (?)</th>
+      </tr>`;
+
+      bookings.forEach(b => {
+        table += `<tr>
+          <td>${b.name}</td><td>${b.date}</td><td>${b.start}</td><td>${b.end}</td>
+          <td>${b.game}</td><td>${b.trainer}</td><td>${b.payment}</td><td>${b.cost}</td>
+        </tr>`;
+      });
+
+      table += "</table>";
+      document.getElementById("dashboardTable").innerHTML = table;
+    }
+
+    function deleteBooking() {
+      const name = document.getElementById("deleteName").value.trim();
+      const date = document.getElementById("deleteDate").value;
+      const start = document.getElementById("deleteTime").value;
+
+      const index = bookings.findIndex(b =>
+        b.name.toLowerCase() === name.toLowerCase() &&
+        b.date === date &&
+        b.start === start
+      );
+
+      if (index === -1) {
+        alert("Booking not found.");
+        return;
+      }
+
+      bookings.splice(index, 1);
+      alert("Booking deleted successfully.");
+      showDashboard(); // Refresh dashboard
+    }
+
+    function backToHome() {
+      document.getElementById("dashboard").classList.add("hidden");
+      document.getElementById("homePage").classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
